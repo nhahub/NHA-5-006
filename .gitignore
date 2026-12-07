@@ -10,6 +10,7 @@
 /data/clean_content.csv
 
 /recommender_app/movie_similarity_matrix.pkl
+/recommender_app/posters/
 
 # OS, Python, Jupyter, and Virtual Environment artifacts
 .DS_Store

@@ -57,7 +57,7 @@ CineMatch bridges both approaches in a unified hybrid pipeline:
   - Rate between **3 and 10 movies** (`0.5` to `5.0` stars) with popular defaults and instant search dropdowns.
   - Choose Top-N output size (`5`, `10`, `15`, or `20` recommendations).
   - Switch between **🎬 Poster Cards** (5-column grid with genres, IMDb/TMDb ratings, and match score) and **📊 Detailed Table** (with inline poster thumbnails).
-  - **Offline-First Poster Resolution:** Ships with **9,525** pre-downloaded compressed poster thumbnails in `recommender_app/posters/`, plus automatic online fallback & local caching via IMDb/TMDb (`download_posters.py` / `functions.py`).
+  - **Offline-First Poster Resolution:** Uses locally cached thumbnails in `recommender_app/posters/` first (pre-downloadable via `download_posters.py`), with automatic online fallback & local caching via IMDb/TMDb (`functions.py`).
 
 ---
 
@@ -116,9 +116,9 @@ After deduplicating titles, aligning identifiers, and merging metadata in `code/
 |---|---|---|
 | `recommender_app/clean_content.csv` | **9,541** movies (13 columns) | Cleaned metadata, `body` text, `sentiment_score`, `weighted_rating`, IMDb/TMDb IDs & scores |
 | `recommender_app/ratings_title.csv` | **100,836** ratings (**610** users) | User ratings mapped to cleaned movie titles, genres, and release years |
-| `recommender_app/posters/` | **9,525** images | Compressed local movie poster thumbnails indexed by `imdb_id` |
+| `recommender_app/posters/` *(gitignored)* | Up to **9,525** images | Optional local cache of compressed movie poster thumbnails indexed by `imdb_id` |
 
-> **Note on Large/Raw Files:** Raw source datasets (`credits.csv`, `movies_metadata.csv`, `ratings.tsv`, `keywords.csv`, `movies.csv`, `ratings.csv`) and the generated 728 MB `movie_similarity_matrix.pkl` are excluded from Git via `.gitignore` to stay within GitHub's file size limits. The Streamlit app automatically computes and caches `recommender_app/movie_similarity_matrix.pkl` from `clean_content.csv` on its first run.
+> **Note on Large/Raw Files:** Raw source datasets (`credits.csv`, `movies_metadata.csv`, `ratings.tsv`, `keywords.csv`, `movies.csv`, `ratings.csv`), the generated 728 MB `movie_similarity_matrix.pkl`, and the local `recommender_app/posters/` cache are excluded from Git via `.gitignore`. The Streamlit app automatically computes `recommender_app/movie_similarity_matrix.pkl` and fetches/caches posters on demand if not already downloaded.
 
 ---
 
@@ -197,7 +197,7 @@ NHA-5-006/
 │   ├── download_posters.py                    # Multi-threaded CLI poster downloader
 │   ├── clean_content.csv                      # Cleaned movie metadata (9,541 movies)
 │   ├── ratings_title.csv                      # User rating history (100,836 ratings)
-│   └── posters/                               # 9,525 offline movie poster thumbnails
+│   └── posters/                               # Local poster cache (gitignored; via download_posters.py)
 │
 ├── CineMatch_Requirements_Gathering.pdf       # Requirements specification document
 ├── CineMatch_Literature_Review.pdf            # Literature review document
@@ -271,9 +271,9 @@ The app will open in your default browser (typically at `http://localhost:8501`)
 
 > **First-Run Note:** If `recommender_app/movie_similarity_matrix.pkl` is not present locally, `app.py` automatically computes the TF-IDF + Sentiment cosine similarity matrix from `clean_content.csv` and saves it locally for faster subsequent startups.
 
-### Optional: Refreshing Offline Movie Posters
+### Optional: Pre-Downloading Offline Movie Posters
 
-All **9,525** offline posters are already included in `recommender_app/posters/`. If you ever need to re-download or fetch missing posters with rate-limit handling, run:
+`recommender_app/posters/` is excluded from Git to keep the repository lightweight. While `app.py` automatically fetches and caches posters as you browse, you can pre-download all movie poster thumbnails locally for 100% offline use by running:
 
 ```bash
 python recommender_app/download_posters.py --workers 6 --rps 4.0
