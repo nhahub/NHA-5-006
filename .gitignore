@@ -1,0 +1,22 @@
+# Large raw/generated data & model artifacts (>100MB or raw sources)
+/data/movie_similarity_matrix.pkl
+/data/credits.csv
+/data/ratings.tsv
+/data/ratings.csv
+/data/movies.csv
+/data/movies_metadata.csv
+/data/movie_content.csv
+/data/keywords.csv
+/data/clean_content.csv
+
+/recommender_app/movie_similarity_matrix.pkl
+
+# OS, Python, Jupyter, and Virtual Environment artifacts
+.DS_Store
+**/.DS_Store
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
